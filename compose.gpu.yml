@@ -1,0 +1,9 @@
+services:
+  mushakkal:
+    build:
+      args: { DEVICE: cuda }
+    image: mushakkal:cuda
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]

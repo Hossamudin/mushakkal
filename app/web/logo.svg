@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="12" y1="8" x2="52" y2="56">
+      <stop offset="0" stop-color="#ffc062"/>
+      <stop offset="1" stop-color="#ff5f6d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#151821"/>
+  <!-- a fatha and a shadda over a sound wave -->
+  <path d="M25 14.5 39 9" fill="none" stroke="#ffc062" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M20 19v4.5a6 6 0 0 0 12 0V20v3.5a6 6 0 0 0 12 0V19" fill="none" stroke="url(#g)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 43v4M20 39v12M28 35.5v19M36 38v14M44 41v8M52 43.5v3" fill="none" stroke="url(#g)" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

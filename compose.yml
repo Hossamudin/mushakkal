@@ -1,0 +1,15 @@
+# docker compose up            then open http://localhost:8799
+# With an NVIDIA card:  docker compose -f compose.yml -f compose.gpu.yml up
+services:
+  mushakkal:
+    build: .
+    image: mushakkal:cpu
+    ports: ["127.0.0.1:8799:8799"]   # this computer only: the app has no password
+    volumes:
+      - models:/models
+      - data:/data                   # the history
+      - ./recordings:/recordings:ro  # put files here, then transcribe the folder /recordings in the app
+    restart: unless-stopped
+volumes:
+  models:
+  data:

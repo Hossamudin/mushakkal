@@ -1,0 +1,6 @@
+fastapi==0.168.0
+numpy==2.5.5
+httpx
+httpx2
+pytest
+python-multipart

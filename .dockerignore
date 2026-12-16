@@ -1,0 +1,7 @@
+*
+!app
+!pyproject.toml
+!uv.lock
+!LICENSE
+!NOTICE.md
+**/__pycache__

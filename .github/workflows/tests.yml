@@ -1,0 +1,46 @@
+name: tests
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv lock --check
+      - run: uv run --no-project --python 3.12 --with-requirements tests/requirements.txt pytest -q tests
+      - run: node --check app/web/app.js
+  install:                       # the real installer and the real models, without a graphics card
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: .\start.bat --install-only
+      - if: runner.os != 'Windows'
+        run: ./start.sh --install-only
+      - shell: bash
+        run: |
+          PY=.venv/bin/python; [ -f "$PY" ] || PY=.venv/Scripts/python.exe
+          "$PY" check_device.py
+          PYTHONPATH=app "$PY" -c "import server, mcp_server"
+          MUSHAKKAL_DEVICE=cpu "$PY" app/cli.py --test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 1200 || (docker compose logs; exit 1)
+      - run: |
+          curl -fsS http://127.0.0.1:8799/api/health
+          docker compose exec -T mushakkal .venv/bin/python app/cli.py --test
+          docker image ls mushakkal

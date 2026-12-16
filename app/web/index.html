@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mushakkal</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="brand.js"></script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.svg" alt="" class="logo">
+      <div>
+        <div class="brand-name" id="brandName"></div>
+        <div class="brand-by"><span data-i18n="by"></span> <a id="brandAuthor" target="_blank" rel="noopener"></a></div>
+      </div>
+    </div>
+    <nav>
+      <button data-tab="work" data-i18n="tabWork"></button>
+      <button data-tab="history" data-i18n="tabHistory"></button>
+      <button data-tab="connect" data-i18n="tabConnect"></button>
+    </nav>
+    <button id="langBtn" class="ghost"></button>
+  </header>
+
+  <main>
+    <div id="status" class="status loading" role="status"><span class="dot"></span><span id="statusText"></span><bdi id="clock"></bdi></div>
+
+    <div id="tab-work">
+      <p class="tagline" data-i18n="tagline"></p>
+      <section class="panel">
+        <h2 data-i18n="talk"></h2>
+        <div class="row">
+          <button id="liveBtn" class="primary big" disabled><span class="ico"></span><span id="liveLabel"></span></button>
+          <button id="recBtn" class="big" disabled><span id="recLabel"></span></button>
+          <button id="floatBtn" class="big ghost" data-i18n="float" hidden></button>
+        </div>
+        <div class="row fields">
+          <label><span data-i18n="source"></span>
+            <select id="source"><option value="mic" data-i18n="srcMic"></option><option value="computer" data-i18n="srcComputer"></option><option value="both" data-i18n="srcBoth"></option></select>
+          </label>
+          <label id="micField"><span data-i18n="mic"></span><select id="mic"></select></label>
+          <label><span data-i18n="mode"></span>
+            <select id="mode"><option value="locked" data-i18n="locked"></option><option value="direct" data-i18n="direct"></option></select>
+          </label>
+          <label id="trField"><span data-i18n="translateTo"></span><select id="trLang"></select></label>
+          <label class="check"><input type="checkbox" id="showTashkeel" checked><span data-i18n="tashkeel"></span></label>
+        </div>
+        <p id="srcHint" class="hint" data-i18n="srcHint" hidden></p>
+        <div id="meter" aria-hidden="true"><div id="level"></div></div>
+        <div id="liveDoc"></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="files"></h2>
+        <div id="drop">
+          <button id="fileBtn" disabled data-i18n="choose"></button>
+          <input id="file" type="file" accept="audio/*,video/*,.ogg,.opus,.m4a" multiple hidden>
+          <span data-i18n="drop"></span>
+        </div>
+        <div id="results"></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="batch"></h2>
+        <p class="hint" data-i18n="batchHint"></p>
+        <div class="row">
+          <input id="batchPath" type="text" dir="ltr" spellcheck="false" data-i18n-ph="batchPath">
+          <button id="batchPick" data-i18n="batchPick"></button>
+          <button id="batchGo" disabled></button>
+        </div>
+        <div class="row fields" id="batchOptions">
+          <label class="check"><input type="checkbox" id="batchSub" checked><span data-i18n="batchSub"></span></label>
+          <label class="check" id="batchSaveField"><input type="checkbox" id="batchSave"><span data-i18n="batchSave"></span></label>
+        </div>
+        <div id="batchStatus" hidden>
+          <div class="bar"><div id="batchBar"></div></div>
+          <div id="batchText"></div>
+          <div id="batchNow" class="hint"></div>
+          <details id="batchFailed"><summary></summary><ul></ul></details>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-history" hidden>
+      <div id="totals" class="totals"></div>
+      <section class="panel">
+        <div class="row">
+          <input id="search" type="search" data-i18n-ph="search">
+          <button id="newFolder" data-i18n="newFolder"></button>
+        </div>
+        <div id="folders" class="row chips"></div>
+        <div id="items"></div>
+      </section>
+    </div>
+
+    <div id="tab-connect" hidden>
+      <section class="panel">
+        <h2 data-i18n="connectTitle"></h2>
+        <p data-i18n="connectIntro"></p>
+        <div id="snippets"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p data-i18n="disclaimer"></p>
+    <p><span data-i18n="free"></span> · <span data-i18n="local"></span> · <span id="brandLinks"></span> · <bdi id="version"></bdi></p>
+  </footer>
+
+  <dialog id="ask"><form method="dialog"><p></p><input type="text"><div class="row"><button value="ok" class="primary"></button><button value="" type="button"></button></div></form></dialog>
+  <script src="app.js"></script>
+  <script src="live.js"></script>
+  <script src="files.js"></script>
+  <script src="history.js"></script>
+  <script src="connect.js"></script>
+</body>
+</html>
