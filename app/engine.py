@@ -1,6 +1,7 @@
 """Loads the models and turns audio into Arabic text with tashkeel. Shared by the web app, the CLI and the MCP tool."""
 import importlib.util
 import os
+import re
 import sys
 import threading
 import time
@@ -127,6 +128,11 @@ def get_model():
         return _model
 
 
+def clean(text: str) -> str:
+    """The model sometimes puts tashkeel on English letters and digits (mَodِelْ): keep it on Arabic only."""
+    return re.sub(r"(?<=[A-Za-z0-9])[\u064B-\u0652\u0670]+", "", text)
+
+
 def transcribe_piece(wav: np.ndarray, sr: int = audio.SR, mode: str = "locked") -> str:
     """One short piece of speech. mode 'preview' uses only the base model: fastest, no tashkeel."""
     import torch
@@ -140,7 +146,7 @@ def transcribe_piece(wav: np.ndarray, sr: int = audio.SR, mode: str = "locked") 
             if mode == "preview":
                 with torch.inference_mode():
                     return " ".join(c for c in model._base_chunks(sys.modules["tashkeel3_infer"].load((sr, wav))) if c).strip()
-            return model((sr, wav), mode=mode)
+            return clean(model((sr, wav), mode=mode))
 
 
 def transcribe_file(path: str, mode: str = "locked"):

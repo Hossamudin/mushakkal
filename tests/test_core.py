@@ -17,6 +17,13 @@ def test_versions_match():
     assert ui == project == engine.VERSION
 
 
+@pytest.mark.parametrize("raw, want", [
+    ("AIْ mَodِelْ دَهْ", "AI model دَهْ"), ("عَنْدِي GِِِPU كَوَيسْ", "عَنْدِي GPU كَوَيسْ"), ("السَّلَامُ عَلَيْكُمْ", "السَّلَامُ عَلَيْكُمْ"),
+])
+def test_no_tashkeel_on_english(raw, want):
+    assert engine.clean(raw) == want
+
+
 @pytest.mark.parametrize("seconds", [0.01, 5, 18, 61, 600])
 def test_split_covers_everything(seconds):
     wav = np.random.default_rng(0).normal(0, 0.1, int(seconds * audio.SR)).astype(np.float32)

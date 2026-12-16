@@ -72,7 +72,7 @@ function drawJob() {
   if (job.audio_seconds) text += " · " + t("batchAudio", { a: dur(job.audio_seconds) });
   if (job.running && job.seconds_left) text += " · " + t("batchLeft", { s: dur(job.seconds_left) });
   $("batchText").textContent = text;
-  $("batchNow").textContent = job.current ? `${job.current} (${Math.round(job.progress * 100)}%)` : job.running ? "" : t("batchWhere");
+  $("batchNow").replaceChildren(...job.current ? [el("bdi", { textContent: job.current }), ` · ${Math.round(job.progress * 100)}%`] : [job.running ? "" : t("batchWhere")]);
   $("batchFailed").hidden = !job.failed.length;
   $("batchFailed").firstElementChild.textContent = t("batchFailed", { n: job.failed.length });
   $("batchFailed").lastElementChild.replaceChildren(...job.failed.map(f => el("li", { textContent: `${f.file}: ${f.error}` })));

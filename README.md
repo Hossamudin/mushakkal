@@ -12,6 +12,10 @@ By **[Hossamudin Hassan](https://hossamudin.com)** · Free for the community · 
 
 ![Mushakkal turning live speech into Arabic text with tashkeel](docs/screenshots/app-en.png)
 
+<!-- YOUTUBE VIDEO: replace VIDEO_ID (2 places) and remove the comment marks around the next line.
+[![Watch the video](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://youtu.be/VIDEO_ID)
+-->
+
 Mushakkal (مُشَكَّل, "written with tashkeel") turns Arabic speech into text with the diacritics already in place. Talk into your microphone, or drop in a WhatsApp voice note, a lecture or a video. It runs **on your computer**: no account, no cloud, no cost.
 
 ## What it can do
@@ -28,7 +32,21 @@ Mushakkal (مُشَكَّل, "written with tashkeel") turns Arabic speech into t
 | ✏️ | **Correct and save** | Click any text to fix it. Copy, `.txt`, or `.srt` subtitles, with or without tashkeel |
 | 🤖 | **AI tools** | Ready commands for Claude, Codex, Cursor and others (MCP), a simple API, and an OpenAI-style address |
 
+**Captions over a video or meeting, with live translation** (example)
+
+![Arabic captions with English translation on top of a video](docs/screenshots/captions.png)
+
+**A whole folder, by itself**
+
+![Transcribing a folder of recordings](docs/screenshots/folder-en.png)
+
+**History**
+
 ![History with folders, search, time taken and savings](docs/screenshots/history-en.png)
+
+**Connect to AI tools**
+
+![Ready commands for Claude and other AI tools](docs/screenshots/connect-en.png)
 
 ## Install
 
