@@ -95,7 +95,7 @@ def recommend(system, arch, cards, docker, ram):
         return {"setup": "none", "extra": None, "why": [f"{system} {arch} is not supported."]}
     extra = "cpu"
     if system == "Darwin":
-        why.append("Apple chip: the normal install is faster than Docker.")
+        why.append("Apple chip: it runs on the processor, and the normal install is faster than Docker.")
     elif not cards:
         why.append("No NVIDIA card: it runs on the processor.")
     elif usable(cards[0]):                                    # PyTorch uses the first card
@@ -145,7 +145,7 @@ def main():
         for k, v in r.items():
             if k not in ("problems", "recommended"):
                 print(f"{k:20} {v}")
-        name = {"native": "normal install, " + ("on the NVIDIA card" if best["extra"] == "cuda" else "on the processor" if system != "Darwin" else "on the Apple chip"), "docker": "Docker", "none": "none"}[best["setup"]]
+        name = {"native": "normal install, " + ("on the NVIDIA card" if best["extra"] == "cuda" else "on the processor"), "docker": "Docker", "none": "none"}[best["setup"]]
         print(f"\nBEST SETUP: {name}\n  " + "\n  ".join(best["why"]))
         print("\nRESULT: " + ("READY" if not r["problems"] else "PROBLEMS\n - " + "\n - ".join(r["problems"])))
     return int(bool(r["problems"]))

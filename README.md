@@ -70,7 +70,7 @@ Then open http://localhost:8799. On a normal PC, `start.bat` or `start.sh` is th
 |---|---|
 | **System** | Windows 10/11 64-bit, Linux, or a Mac with an M1 chip or newer. *Intel Macs: only with Docker.* |
 | **NVIDIA card** | Recommended, not required. GTX 16, RTX 20 or newer with 4 GB. The app uses about 2 GB |
-| **No NVIDIA card** | It runs on the processor. Files and folders work well; live mode may lag on a weak computer. Measured: 1.6 to 2.3 times faster than real time on small 2 to 5-core test machines, 2.7 on an Intel i9-13900HX |
+| **No NVIDIA card** | It runs on the processor. Files and folders work well; live mode may lag on a weak computer. Measured: from the same speed as the audio up to 2.3 times faster on small 2 to 5-core test machines, and 2.7 times faster on an Intel i9-13900HX |
 | **Browser** | Chrome or Edge recommended |
 
 Measured on an RTX 4080 laptop: 13.6 minutes of audio took 2 minutes 21 seconds, with other programs also using the card.

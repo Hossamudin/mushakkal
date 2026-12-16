@@ -51,9 +51,7 @@ def devices() -> list[str]:
     import torch
     if os.environ.get("MUSHAKKAL_DEVICE"):
         return []
-    if torch.cuda.is_available():
-        return ["cuda", "cpu"]
-    return ["mps", "cpu"] if torch.backends.mps.is_available() else []
+    return ["cuda", "cpu"] if torch.cuda.is_available() else []
 
 
 def choose_device(name: str):
