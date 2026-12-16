@@ -113,6 +113,21 @@ async function watch() {
   }
 }
 
+/* graphics card or processor: shown only when there is a choice */
+let devs = { choices: [] };
+function drawDevice() {
+  $("device").hidden = !ready || devs.choices.length < 2;
+  $("device").title = t("deviceHint");
+  $("device").replaceChildren(...devs.choices.map(d => new Option(t(d === "cpu" ? "useCpu" : "useGpu"), d)));
+  $("device").value = devs.device;
+}
+onReady.push(async () => { if (ready) { try { devs = await api("/api/device"); } catch {} } drawDevice(); });
+onLang.push(drawDevice);
+$("device").onchange = async () => {
+  try { await post("/api/device", { device: $("device").value }); ready = false; onReady.forEach(f => f()); setStatus("loading", { s: 0 }, "loading"); }
+  catch (e) { oops(e); drawDevice(); }
+};
+
 /* ---------- translation: Chrome's own translator, on this device ---------- */
 const TR_LANGS = ["en", "fr", "es", "de", "tr", "id", "ur", "hi"];
 let translator = null;
@@ -275,6 +290,12 @@ class Doc {
       return;
     }
     this.close();
+  }
+  forget() {                                              // deleted from the history: it must not be saved again
+    clearTimeout(this.timer);
+    Object.assign(this, { id: null, work: 0, heard: 0 });
+    if (this.kind !== "live") this.close();
+    else if (!this.busy) [...this.segs].forEach(s => this.drop(s));
   }
   close() { docs.delete(this); this.el.remove(); }
 }

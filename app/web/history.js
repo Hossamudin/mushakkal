@@ -40,13 +40,13 @@ function drawItem(s) {
     }
     change("/api/sessions/" + s.id, "PATCH", { folder_id: id ? Number(id) : null });
   };
-  const open = el("button", { className: "title", textContent: s.title });
+  const open = el("button", { className: "title", dir: "auto", textContent: s.title });
   const item = el("div", { className: "item" }, open,
     el("div", { className: "hint", textContent: `${date} · ${t("itemTimes", { a: dur(s.audio_seconds), s: dur(s.work_seconds) })}` }),
     el("div", { className: "preview", dir: "rtl", textContent: s.preview }),
     el("div", { className: "row" }, move,
       el("button", { className: "small", textContent: t("rename"), onclick: async () => { const n = await ask(t("newName"), s.title); if (n) change("/api/sessions/" + s.id, "PATCH", { title: n }); } }),
-      el("button", { className: "small ghost", textContent: t("remove"), onclick: async () => { if (await ask(t("deleteAsk", { n: s.title }))) { if (liveDoc.id === s.id) liveDoc.id = null; change("/api/sessions/" + s.id, "DELETE"); } } })));
+      el("button", { className: "small ghost", textContent: t("remove"), onclick: async () => { if (await ask(t("deleteAsk", { n: s.title }))) { docs.forEach(d => { if (d.id === s.id) d.forget(); }); change("/api/sessions/" + s.id, "DELETE"); } } })));
   let doc = null;
   open.onclick = async () => {
     item.querySelector(".preview").hidden = !doc;

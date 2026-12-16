@@ -101,11 +101,11 @@ def browse(query: str = "", folder: str = "", limit: int = 500) -> dict:
         where.append("folder_id = ?")
         args.append(int(folder))
     with _db() as db:
-        rows = db.execute("SELECT id, title, folder_id, source, mode, created, audio_seconds, work_seconds, substr(search, length(title) + 2, 140) AS preview "
+        rows = db.execute("SELECT id, title, folder_id, source, mode, created, audio_seconds, work_seconds, coalesce(json_extract(segments, '$[0].text'), '') AS preview "
                           f"FROM sessions {'WHERE ' + ' AND '.join(where) if where else ''} ORDER BY created DESC, id DESC LIMIT ?", (*args, limit)).fetchall()
         folders = db.execute("SELECT f.id, f.name, count(s.id) AS count FROM folders f LEFT JOIN sessions s ON s.folder_id = f.id GROUP BY f.id ORDER BY f.name").fetchall()
         totals = db.execute("SELECT count(*) AS count, coalesce(sum(audio_seconds), 0) AS audio_seconds, coalesce(sum(work_seconds), 0) AS work_seconds FROM sessions").fetchone()
-    return {"sessions": [dict(r) for r in rows], "folders": [dict(r) for r in folders], "totals": dict(totals)}
+    return {"sessions": [{**dict(r), "preview": audio.strip_tashkeel(r["preview"])[:160]} for r in rows], "folders": [dict(r) for r in folders], "totals": dict(totals)}
 
 
 def folder_id(name: str) -> int:

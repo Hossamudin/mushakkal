@@ -34,7 +34,15 @@ jobs:
           PY=.venv/bin/python; [ -f "$PY" ] || PY=.venv/Scripts/python.exe
           "$PY" check_device.py
           PYTHONPATH=app "$PY" -c "import server, mcp_server"
-          MUSHAKKAL_DEVICE=cpu "$PY" app/cli.py --test
+          "$PY" app/cli.py --test
+      - name: Start the app with the start file, like a user
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then cmd //c ".\\start.bat --no-browser" < /dev/null > app.log 2>&1 &
+          elif [ "$RUNNER_OS" = macOS ]; then ./start.command --no-browser > app.log 2>&1 &
+          else ./start.sh --no-browser > app.log 2>&1 & fi
+          for i in $(seq 90); do curl -s http://127.0.0.1:8799/api/health | grep '"ready"' && exit 0; sleep 2; done
+          cat app.log; exit 1
   docker:
     runs-on: ubuntu-latest
     steps:

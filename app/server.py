@@ -61,6 +61,17 @@ def health():
             "percent": engine.download_percent() if s["phase"] == "downloading" else None}
 
 
+@app.get("/api/device")
+def device():
+    return {"choices": engine.devices() if engine.state["phase"] == "ready" else [], "device": engine.state["device"]}
+
+
+@app.post("/api/device")
+def device_choose(d: dict):
+    engine.choose_device(str(d.get("device", "")))
+    return {"ok": True}
+
+
 # ---------- transcribing ----------
 @app.post("/api/live")
 async def live(request: Request, sr: int, mode: str = "locked"):

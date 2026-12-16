@@ -70,12 +70,12 @@ Then open http://localhost:8799. On a normal PC, `start.bat` or `start.sh` is th
 |---|---|
 | **System** | Windows 10/11 64-bit, Linux, or a Mac with an M1 chip or newer. *Intel Macs: only with Docker.* |
 | **NVIDIA card** | Recommended, not required. GTX 16, RTX 20 or newer with 4 GB. The app uses about 2 GB |
-| **No NVIDIA card** | It runs on the processor. Files and folders work well; live mode may lag on a weak computer. On an Intel i9-13900HX it was 2.7 times faster than real time |
+| **No NVIDIA card** | It runs on the processor. Files and folders work well; live mode may lag on a weak computer. Measured: 1.6 to 2.3 times faster than real time on small 2 to 5-core test machines, 2.7 on an Intel i9-13900HX |
 | **Browser** | Chrome or Edge recommended |
 
 Measured on an RTX 4080 laptop: 13.6 minutes of audio took 2 minutes 21 seconds, with other programs also using the card.
 
-The start file chooses the best setup for your computer by itself. To see the report: `python check_device.py`
+The start file chooses the best setup for your computer by itself, and uses the graphics card when it can. You can switch between the graphics card and the processor at the top of the app. To see the report: `python check_device.py`
 
 ## Use it from Claude and other AI tools
 

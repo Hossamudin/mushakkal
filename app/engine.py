@@ -29,6 +29,54 @@ _model, _load_lock, _run_lock = None, threading.Lock(), threading.Lock()
 state = {"phase": "starting", "error": None, "device": None}     # phase: starting, downloading, loading, ready, error
 
 
+def _choice_file() -> Path:
+    import library
+    return library.DATA / "device.txt"
+
+
+def wanted_device() -> str | None:
+    """MUSHAKKAL_DEVICE first, then what was chosen in the app. None: the best one available."""
+    env = os.environ.get("MUSHAKKAL_DEVICE")
+    if env:
+        return env
+    try:
+        saved = _choice_file().read_text().strip()
+        return "cpu" if saved == "cpu" else None
+    except OSError:
+        return None
+
+
+def devices() -> list[str]:
+    """What can be chosen in the app. Empty when there is nothing to choose, or MUSHAKKAL_DEVICE decides."""
+    import torch
+    if os.environ.get("MUSHAKKAL_DEVICE"):
+        return []
+    if torch.cuda.is_available():
+        return ["cuda", "cpu"]
+    return ["mps", "cpu"] if torch.backends.mps.is_available() else []
+
+
+def choose_device(name: str):
+    """Remember the choice and load the model again there. Waits for the piece that is running now."""
+    global _model
+    if name not in devices():
+        raise ValueError("This device cannot be chosen here")
+    f = _choice_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(name)
+    with _load_lock, _run_lock:
+        if state["phase"] == "ready" and state["device"] == name:
+            return
+        _model = None
+        state.update(phase="loading", error=None, device=None)
+    import gc
+    import torch
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    threading.Thread(target=get_model, daemon=True).start()
+
+
 def download_percent() -> int:
     hub = MODELS / "hub"
     done = sum(f.stat().st_size for f in hub.rglob("*") if f.is_file() and not f.is_symlink()) if hub.exists() else 0
@@ -65,7 +113,7 @@ def get_model():
                     m((audio.SR, np.zeros(audio.SR, dtype=np.float32)), mode="locked")   # also loads the base model
                     return m
 
-                wanted = os.environ.get("MUSHAKKAL_DEVICE") or None
+                wanted = wanted_device()
                 try:
                     model = load(wanted)
                 except Exception as e:       # old card, full memory, driver trouble: slower is better than nothing
@@ -86,12 +134,15 @@ def transcribe_piece(wav: np.ndarray, sr: int = audio.SR, mode: str = "locked") 
     import torch
     if audio.is_silent(wav):
         return ""
-    model = get_model()
-    with _run_lock:             # one piece at a time, so live speech can slip in while a long file is running
-        if mode == "preview":
-            with torch.inference_mode():
-                return " ".join(c for c in model._base_chunks(sys.modules["tashkeel3_infer"].load((sr, wav))) if c).strip()
-        return model((sr, wav), mode=mode)
+    while True:
+        model = get_model()
+        with _run_lock:         # one piece at a time, so live speech can slip in while a long file is running
+            if model is not _model:
+                continue        # the device was changed while waiting: take the new model
+            if mode == "preview":
+                with torch.inference_mode():
+                    return " ".join(c for c in model._base_chunks(sys.modules["tashkeel3_infer"].load((sr, wav))) if c).strip()
+            return model((sr, wav), mode=mode)
 
 
 def transcribe_file(path: str, mode: str = "locked"):

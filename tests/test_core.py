@@ -85,6 +85,7 @@ def test_history(lib):
     assert [s["id"] for s in lib.browse("اهلا مدرسه")["sessions"]] == [a]      # no tashkeel, hamza or ta marbuta needed
     assert [s["id"] for s in lib.browse("TWO")["sessions"]] == [b]
     assert lib.browse("100%")["sessions"] == []
+    assert lib.browse("اهلا")["sessions"][0]["preview"] == "أهلا يا مدرسة"
     f = lib.folder_id("Lectures")
     assert lib.folder_id(" Lectures ") == f
     assert lib.update(a, title="Lesson 1", folder_id=f)
