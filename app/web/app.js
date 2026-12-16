@@ -26,6 +26,7 @@ const t = (key, vars = {}) => I18N[lang][key].replace(/\{(\w+)\}/g, (_, k) => va
 const docs = new Set();
 const onLang = [];                                        // other scripts add what they must redraw
 let lastStatus = ["connecting", {}, "loading"];
+const onStatus = [];
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -50,6 +51,7 @@ function setStatus(key, vars = {}, kind = "ready") {
   lastStatus = [key, vars, kind];
   $("statusText").textContent = t(key, vars);
   $("status").className = "status " + kind;
+  onStatus.forEach(f => f());
 }
 $("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; store.set("lang", lang); applyLang(); };
 

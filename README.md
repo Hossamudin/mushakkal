@@ -19,7 +19,7 @@ Mushakkal (مُشَكَّل, "written with tashkeel") turns Arabic speech into t
 | | Feature | What you get |
 |---|---|---|
 | 🔴 | **Live** | Words appear as you talk. After each short pause they are replaced by the final text with tashkeel |
-| 🎬 | **Videos and meetings** | Listens to the computer's sound, your microphone, or both. Floating captions stay on top of the video |
+| 🎬 | **Videos and meetings** | Press **Captions over a video or meeting**, choose the video's tab and turn on “share audio”. The text stays on top of the video. It can also listen to your microphone at the same time |
 | 🌐 | **Translation** | Live, into 8 languages, by Chrome's own translator on your device (Chrome on a computer) |
 | 📁 | **Files** | WhatsApp and Telegram voice notes, mp3, m4a, wav, mp4 and more. Long recordings included |
 | 🌙 | **A whole folder, by itself** | Choose a folder and walk away. It keeps the computer awake, skips what is done, and continues after an interruption |

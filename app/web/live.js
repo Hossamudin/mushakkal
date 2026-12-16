@@ -1,7 +1,7 @@
 "use strict";
 // Live mode and recording: microphone, computer sound (a video or a meeting), or both.
 const FRAME = 2048;
-let session = null, recorder = null, clockT0 = 0;
+let session = null, recorder = null, clockT0 = 0, pip = null;
 const liveDoc = new Doc($("liveDoc"), "", "live");
 
 function buttons() {
@@ -14,6 +14,7 @@ function buttons() {
   $("recBtn").classList.toggle("on", !!recorder);
   liveDoc.busy = !!session;
   liveDoc.tools();
+  captions();
 }
 setInterval(() => $("clock").textContent = session || recorder ? dur((Date.now() - clockT0) / 1000) : "", 500);
 const when = () => { const d = new Date(), two = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}`; };
@@ -83,7 +84,7 @@ async function openSound(onFrame, onEnded) {
     src.connect(mix);
   }
   node.connect(ctx.destination);                          // it outputs silence; this keeps it running
-  const m = { stream: mix.stream, sr: ctx.sampleRate, peak: 0, label: names.join(" + "), t0: Date.now(), warned: false };
+  const m = { stream: mix.stream, sr: ctx.sampleRate, peak: 0, label: names.join(" + "), source, t0: Date.now(), warned: false };
   clockT0 = Date.now();
   node.port.onmessage = ({ data: f }) => {
     let s = 0;
@@ -91,13 +92,14 @@ async function openSound(onFrame, onEnded) {
     const rms = Math.sqrt(s / f.length);
     m.peak = Math.max(m.peak, rms);
     $("level").style.width = Math.min(100, Math.sqrt(rms) * 220) + "%";
-    if (m.warned && m.peak >= 0.002) { m.warned = false; setStatus("listening", { m: m.label }); }
+    if (m.warned && m.peak >= 0.002) { m.warned = false; setStatus(...listening(m)); }
     else if (!m.warned && m.peak < 0.002 && Date.now() - m.t0 > (source === "mic" ? 4000 : 15000)) { m.warned = true; setStatus(source === "mic" ? "silentMic" : "silentComputer", { m: m.label }, "bad"); }
     onFrame?.(f, rms);
   };
   m.close = async () => { node.port.onmessage = null; stopAll(); await ctx.close(); $("level").style.width = 0; };
   return m;
 }
+const listening = m => m.source === "computer" ? ["capWait"] : ["listening", { m: m.label }];
 function soundError(e) {
   const key = e.computer ? (e.name === "NoSound" ? "shareNoSound" : "shareCancelled")
     : { NotAllowedError: "micDenied", NotFoundError: "micNone", OverconstrainedError: "micGone", NotReadableError: "micBusy" }[e.name] || "micOther";
@@ -188,7 +190,7 @@ async function stopLive() {
   setStatus("finishing", {}, "loading");
   try { await s.stop(); } catch (e) { oops(e); }
   session = null;
-  if (!s.heard) setStatus("nothing", {}, "bad");
+  if (!s.heard) setStatus(s.mic.source === "computer" ? "silentComputer" : "nothing", {}, "bad");
   else if (lastStatus[2] !== "bad") setStatus("stopped", { a: dur(liveDoc.heard), s: dur(liveDoc.work) });
   buttons();
 }
@@ -200,7 +202,7 @@ $("liveBtn").onclick = async () => {
     if (!liveDoc.id && !liveDoc.segs.length) liveDoc.name = t("liveTitle", { d: when() });
     s.mic = await openSound((f, r) => s.frame(f, r), stopLive);
     session = s;
-    setStatus("listening", { m: s.mic.label });
+    setStatus(...listening(s.mic));
   } catch (e) { session = null; soundError(e); }
   buttons();
 };
@@ -228,26 +230,41 @@ $("recBtn").onclick = async () => {
 };
 
 /* ---------- floating captions: a small window that stays on top of a video or a meeting ---------- */
-let pip = null;
 function captions() {
   if (!pip) return;
-  const last = liveDoc.segs.slice(-2);
+  const last = liveDoc.segs.filter(s => !session || s.start >= session.base).slice(-2);
   pip.document.getElementById("ar").textContent = last.map(s => s.el.textContent).join(" ");
   pip.document.getElementById("tr").textContent = translator ? last.map(s => s.tr.textContent).join(" ") : "";
+  const st = pip.document.getElementById("st"), bad = lastStatus[2] === "bad";   // never an empty window: say what is happening
+  st.hidden = !bad && last.some(s => !["", "…"].includes(s.el.textContent));
+  st.dir = document.documentElement.dir;
+  st.className = bad ? "bad" : "";
+  st.textContent = bad || lastStatus[2] === "loading" ? $("statusText").textContent
+    : t(!session ? "capStart" : session.mic.source === "mic" ? "capMic" : "capWait");
+  const go = pip.document.getElementById("go");
+  go.hidden = !ready || !!session || !!recorder || $("liveBtn").disabled;
+  go.textContent = t("capGo");
   pip.scrollTo(0, 1e6);
 }
 liveDoc.onTranslated = captions;
+onStatus.push(captions);
 $("floatBtn").hidden = !("documentPictureInPicture" in self);
-$("floatBtn").onclick = async () => {
-  if (pip) return pip.close();
-  try {
-    pip = await documentPictureInPicture.requestWindow({ width: 720, height: 170 });
+function listenToVideo() {
+  if (!ready || session || recorder || $("liveBtn").disabled) return;
+  if ($("source").value === "mic") { $("source").value = "computer"; sourceChanged(); }
+  $("liveBtn").onclick();
+}
+$("floatBtn").onclick = async () => {                     // one button does it all: listen to the video and show the text over it
+  if (pip && session) return pip.close();
+  if (!pip) try {                                         // first this window, then the share question: both at once makes Chrome cancel the share
+    pip = await documentPictureInPicture.requestWindow({ width: 720, height: 190 });
     pip.document.head.append(el("link", { rel: "stylesheet", href: new URL("styles.css", location.href).href }));
     pip.document.body.className = "captions";
-    pip.document.body.append(el("div", { id: "ar", dir: "rtl" }), el("div", { id: "tr", dir: "auto" }));
+    pip.document.body.append(el("div", { id: "ar", dir: "rtl" }), el("div", { id: "tr", dir: "auto" }), el("div", { id: "st" }), el("button", { id: "go", className: "primary", onclick: listenToVideo }));
     pip.addEventListener("pagehide", () => pip = null);
     captions();
-  } catch (e) { pip = null; oops(e); }
+  } catch (e) { pip = null; return oops(e); }
+  listenToVideo();
 };
 
 addEventListener("beforeunload", e => { if (session || recorder) e.preventDefault(); });
